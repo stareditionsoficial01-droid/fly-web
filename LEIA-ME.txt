@@ -1,0 +1,10 @@
+FLY BROWSER (Electron / Chromium)
+
+TESTAR RAPIDO:   npm install  e depois  npm start
+GERAR O .EXE:    de dois cliques em Construir-Instalador.bat (precisa do Node.js)
+                 O instalador aparece na pasta dist.
+SEM INSTALAR NADA: suba esta pasta num repositorio do GitHub (branch main);
+                 a aba Actions gera o .exe pra baixar em Artifacts.
+
+O painel da Fly AI abre https://flyai-com-br.onrender.com
+Atalhos: Ctrl+T nova aba, Ctrl+W fechar aba, Ctrl+L barra de endereco

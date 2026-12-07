@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>Fly Browser</title>
+<style>
+:root{--bg:#1b1b1f;--bar:#2a2a31;--tx:#eceef4;--mu:#9a9db0;--ac:#fb542b}
+*{box-sizing:border-box}
+body{margin:0;height:100vh;display:flex;flex-direction:column;background:var(--bg);color:var(--tx);font:14px system-ui,sans-serif;overflow:hidden}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+#tabs{display:flex;align-items:flex-end;gap:2px;padding:6px 8px 0;background:#121216;overflow-x:auto}
+.tab{display:flex;align-items:center;gap:8px;width:210px;min-width:70px;padding:8px 10px;border-radius:10px 10px 0 0;color:var(--mu);cursor:pointer}
+.tab.on{background:var(--bar);color:var(--tx)}
+.tab img{width:16px;height:16px;border-radius:3px}
+.tab span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tab b{font-weight:400;padding:0 5px;border-radius:50%}.tab b:hover{background:#ffffff22}
+#plus{padding:6px 10px;font-size:18px;color:var(--mu)}
+#bar{display:flex;align-items:center;gap:4px;padding:6px 8px;background:var(--bar)}
+.ib{width:32px;height:32px;border-radius:50%;font-size:16px}.ib:hover{background:#ffffff1a}
+#urlw{flex:1;display:flex;align-items:center;gap:8px;height:34px;padding:0 14px;border-radius:17px;background:#17171b;border:1px solid transparent}
+#urlw:focus-within{border-color:var(--ac)}
+#url{flex:1;background:none;border:0;outline:0;color:var(--tx);font:inherit}
+#main{flex:1;display:flex;min-height:0}
+#views{flex:1;position:relative}
+#views>webview,#views>.ntp{position:absolute;inset:0;width:100%;height:100%}
+#ai{display:none;width:380px;border-left:1px solid #000}#ai.open{display:block}#ai webview{width:100%;height:100%}
+#menu{position:fixed;right:8px;top:84px;width:250px;padding:6px;border-radius:12px;background:#2f2f37;box-shadow:0 8px 30px #0008;display:none;z-index:9}
+#menu.open{display:block}
+#menu button{display:block;width:100%;text-align:left;padding:9px 12px;border-radius:8px}#menu button:hover{background:#ffffff14}
+#menu h4{margin:8px 12px 4px;font-size:11px;color:var(--mu);text-transform:uppercase}
+.ntp{overflow-y:auto;background:radial-gradient(1200px 600px at 80% -10%,#6b3fd455,transparent),linear-gradient(160deg,#2a1b52,#14142b 50%,#0d0e1a)}
+.w{max-width:1000px;margin:0 auto;padding:40px 24px 60px}
+.logo{display:flex;align-items:center;justify-content:center;gap:16px;margin-bottom:14px}.logo img{width:68px;height:auto}.logo span{font-size:60px;font-weight:800;letter-spacing:-.04em;line-height:1}.logo b{color:#0553ff}
+.clock{text-align:center;font-size:44px;font-weight:300}.date{text-align:center;color:var(--mu);margin-bottom:28px}
+.sb{display:flex;align-items:center;gap:10px;max-width:640px;margin:0 auto;height:48px;padding:0 18px;border-radius:24px;background:#ffffff1f;border:1px solid #ffffff22}
+.sb:focus-within{border-color:var(--ac)}
+.sb input{flex:1;background:none;border:0;outline:0;color:var(--tx);font-size:16px}
+.eng{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:14px 0 30px}
+.eng button{padding:6px 14px;border-radius:16px;background:#ffffff14;color:var(--mu)}.eng button.on{background:var(--ac);color:#fff}
+.tiles{display:flex;justify-content:center;gap:18px;flex-wrap:wrap;margin-bottom:40px}
+.tile{width:84px;text-align:center;font-size:12px;cursor:pointer}
+.tile i{display:grid;place-items:center;width:56px;height:56px;margin:0 auto 6px;border-radius:16px;background:#ffffff1f}.tile img{width:28px;height:28px}
+.nh{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:14px}.nh h2{margin:0;font-size:20px}
+.cats{display:flex;gap:6px;flex-wrap:wrap}.cats button{padding:5px 12px;border-radius:14px;background:#ffffff14;color:var(--mu)}.cats button.on{background:#fff;color:#111}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.card{padding:16px;border-radius:14px;background:#ffffff12;cursor:pointer;display:flex;flex-direction:column;gap:10px}.card:hover{background:#ffffff1e}
+.card .s{display:flex;align-items:center;gap:6px;color:var(--mu);font-size:12px}.card .s img{width:16px;height:16px;border-radius:3px}
+.card h3{margin:0;font-size:15px;line-height:1.35;font-weight:600}
+.mu{color:var(--mu)}
+</style></head>
+<body>
+<div id="tabs"><button id="plus">+</button></div>
+<div id="bar">
+  <button class="ib" id="back">←</button><button class="ib" id="fwd">→</button><button class="ib" id="reload">⟳</button>
+  <div id="urlw"><span>🛡</span><input id="url" placeholder="Pesquise ou digite um endereço"></div>
+  <button class="ib" id="aibtn" title="Fly AI">✨</button>
+  <button class="ib" id="menubtn">☰</button>
+</div>
+<div id="menu">
+  <button id="m-new">Nova aba</button>
+  <button id="m-ai">Fly AI (painel lateral)</button>
+  <h4>Mecanismo de busca</h4><div id="engm"></div>
+</div>
+<div id="main"><div id="views"></div><aside id="ai"></aside></div>
+<script>
+const FLY_AI_URL='https://flyai-com-br.onrender.com';
+const ENGINES={'Google':'https://www.google.com/search?q=','DuckDuckGo':'https://duckduckgo.com/?q=','Brave Search':'https://search.brave.com/search?q=','Bing':'https://www.bing.com/search?q=','Yahoo':'https://search.yahoo.com/search?p=','Ecosia':'https://www.ecosia.org/search?q=','Startpage':'https://www.startpage.com/do/search?q=','Qwant':'https://www.qwant.com/?q='};
+const SITES=[['YouTube','https://www.youtube.com'],['Wikipédia','https://pt.wikipedia.org'],['GitHub','https://github.com'],['Fly AI',FLY_AI_URL],['X','https://x.com']];
+const CATS=[['Principais',''],['Brasil','NATION'],['Mundo','WORLD'],['Tecnologia','TECHNOLOGY'],['Esportes','SPORTS'],['Negócios','BUSINESS'],['Ciência','SCIENCE'],['Saúde','HEALTH'],['Entretenimento','ENTERTAINMENT']];
+const $=s=>document.querySelector(s);
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let engine;try{engine=localStorage.getItem('engine')}catch{}
+if(!ENGINES[engine])engine='Google';
+const tabs=[];let cur=null;
+
+function setEngine(n){engine=n;try{localStorage.setItem('engine',n)}catch{}renderEngines()}
+function renderEngines(){
+  document.querySelectorAll('.eng,#engm').forEach(c=>{
+    c.innerHTML='';
+    Object.keys(ENGINES).forEach(n=>{const b=document.createElement('button');const on=n===engine;
+      b.className=on?'on':'';b.textContent=(c.id==='engm'&&on?'✓ ':'')+n;b.onclick=()=>setEngine(n);c.appendChild(b)});
+  });
+}
+function toUrl(t){t=t.trim();
+  if(/^https?:\/\//i.test(t))return t;
+  if(/^[^\s]+\.[^\s]{2,}$/.test(t))return 'https://'+t;
+  return ENGINES[engine]+encodeURIComponent(t)}
+function tick(){const d=new Date();
+  document.querySelectorAll('.clock').forEach(e=>e.textContent=d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}));
+  document.querySelectorAll('.date').forEach(e=>e.textContent=d.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'}))}
+setInterval(tick,1000);
+function ago(s){const m=Math.max(0,(Date.now()-new Date(s))/60000);
+  return isNaN(m)?'':m<60?Math.round(m)+' min':m<1440?Math.round(m/60)+' h':Math.round(m/1440)+' d'}
+
+function newTab(url){
+  const el=document.createElement('div');el.className='tab';
+  el.innerHTML='<img hidden><span>Nova aba</span><b>✕</b>';
+  $('#tabs').insertBefore(el,$('#plus'));
+  const t={el,page:null,view:null,cat:''};tabs.push(t);
+  el.onclick=()=>activate(t);
+  el.querySelector('b').onclick=e=>{e.stopPropagation();closeTab(t)};
+  url?go(t,url):showNtp(t);
+  activate(t);
+}
+function setTitle(t,s){t.el.querySelector('span').textContent=s}
+function showNtp(t){
+  if(t.view){t.view.remove();t.view=null}
+  t.el.querySelector('img').hidden=true;
+  t.page=buildNtp(t);$('#views').appendChild(t.page);
+  setTitle(t,'Nova aba');renderEngines();tick();
+  if(cur===t)activate(t);
+}
+function go(t,url){
+  if(t.page){t.page.remove();t.page=null}
+  if(!t.view){
+    const v=document.createElement('webview');t.view=v;$('#views').appendChild(v);
+    v.addEventListener('page-title-updated',e=>setTitle(t,e.title));
+    v.addEventListener('page-favicon-updated',e=>{const i=t.el.querySelector('img');i.src=e.favicons[0];i.hidden=false});
+    const nav=e=>{if(cur===t)$('#url').value=e.url};
+    v.addEventListener('did-navigate',nav);v.addEventListener('did-navigate-in-page',nav);
+  }
+  t.view.src=url;
+  if(cur===t)activate(t);
+}
+function activate(t){
+  cur=t;
+  tabs.forEach(x=>{const on=x===t;x.el.classList.toggle('on',on);
+    if(x.page)x.page.style.display=on?'block':'none';
+    if(x.view)x.view.style.display=on?'flex':'none'});
+  $('#url').value=t.view?(t.view.src||''):'';
+}
+function closeTab(t){
+  const i=tabs.indexOf(t);tabs.splice(i,1);
+  (t.view||t.page)?.remove();t.el.remove();
+  if(!tabs.length)newTab();else if(cur===t)activate(tabs[Math.max(0,i-1)]);
+}
+
+function buildNtp(t){
+  const d=document.createElement('div');d.className='ntp';
+  d.innerHTML=`<div class="w"><div class="logo"><img src="icon.png" alt=""><span>fly<b>web</b></span></div><div class="clock"></div><div class="date"></div>
+  <form class="sb"><span>🔍</span><input placeholder="Pesquisar na web ou digitar um endereço"></form>
+  <div class="eng"></div>
+  <div class="tiles">${SITES.map(([n,u])=>`<a class="tile" data-u="${u}"><i><img src="https://www.google.com/s2/favicons?sz=64&domain=${new URL(u).hostname}"></i>${n}</a>`).join('')}</div>
+  <div class="nh"><h2>Notícias</h2><div class="cats"></div></div><div class="grid"></div></div>`;
+  d.querySelector('.sb').onsubmit=e=>{e.preventDefault();const v=d.querySelector('input').value.trim();if(v)go(t,toUrl(v))};
+  d.querySelectorAll('.tile').forEach(a=>a.onclick=()=>go(t,a.dataset.u));
+  const cats=d.querySelector('.cats');
+  CATS.forEach(([n,c])=>{const b=document.createElement('button');b.textContent=n;b.className=c===t.cat?'on':'';
+    b.onclick=()=>{t.cat=c;cats.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));loadNews(d,t,c)};
+    cats.appendChild(b)});
+  loadNews(d,t,t.cat);
+  setTimeout(()=>d.querySelector('input').focus(),50);
+  return d;
+}
+async function loadNews(d,t,c){
+  const g=d.querySelector('.grid');g.innerHTML='<p class="mu">Carregando notícias…</p>';
+  const r=await window.fly.news(c);
+  if(!r.items.length){g.innerHTML='<p class="mu">Não foi possível carregar as notícias. Verifique sua internet.</p>';return}
+  g.innerHTML='';
+  r.items.forEach(n=>{
+    let host='';try{host=new URL(n.sourceUrl).hostname}catch{}
+    const k=document.createElement('div');k.className='card';
+    k.innerHTML=`<div class="s"><img src="https://www.google.com/s2/favicons?sz=32&domain=${host}"><b>${esc(n.source)}</b>· ${ago(n.date)}</div><h3>${esc(n.title)}</h3>`;
+    k.onclick=()=>go(t,n.link);g.appendChild(k);
+  });
+}
+
+$('#url').addEventListener('keydown',e=>{if(e.key==='Enter'&&$('#url').value.trim())go(cur,toUrl($('#url').value))});
+$('#url').addEventListener('focus',e=>e.target.select());
+$('#back').onclick=()=>cur.view?.canGoBack()&&cur.view.goBack();
+$('#fwd').onclick=()=>cur.view?.canGoForward()&&cur.view.goForward();
+$('#reload').onclick=()=>cur.view?cur.view.reload():(cur.page.remove(),showNtp(cur));
+$('#plus').onclick=()=>newTab();
+function toggleAI(){const ai=$('#ai');ai.classList.toggle('open');
+  if(ai.classList.contains('open')&&!ai.firstChild){const w=document.createElement('webview');w.src=FLY_AI_URL;ai.appendChild(w)}}
+$('#aibtn').onclick=toggleAI;
+$('#menubtn').onclick=e=>{e.stopPropagation();$('#menu').classList.toggle('open')};
+$('#m-new').onclick=()=>{$('#menu').classList.remove('open');newTab()};
+$('#m-ai').onclick=()=>{$('#menu').classList.remove('open');toggleAI()};
+document.addEventListener('click',e=>{if(!e.target.closest('#menu'))$('#menu').classList.remove('open')});
+document.addEventListener('keydown',e=>{if(!e.ctrlKey)return;
+  if(e.key==='t'){e.preventDefault();newTab()}
+  if(e.key==='w'){e.preventDefault();closeTab(cur)}
+  if(e.key==='l'){e.preventDefault();$('#url').focus()}});
+window.fly.onOpenUrl(u=>newTab(u));
+newTab();
+</script></body></html>
